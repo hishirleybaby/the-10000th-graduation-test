@@ -18,6 +18,8 @@ interface GameStore extends GameState {
   completeTask: (taskId: string) => void;
   unlockEnding: (ending: EndingType) => void;
   setIntroSeen: () => void;
+  triggerSloganFlash: () => void;
+  setEpilogueCamera: (active: boolean) => void;
   upgradeAbility: (key: keyof PlayerAbilities, value: number) => void;
   setAbility: (key: keyof PlayerAbilities, value: number | boolean) => void;
   resetAbilities: () => void;
@@ -37,6 +39,8 @@ const initialState: GameState = {
   unlockedEndings: [],
   hasStartedIntro: false,
   scoreHistory: [],
+  sloganFlashCount: 0,
+  epilogueCameraActive: false,
 };
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -76,6 +80,10 @@ export const useGameStore = create<GameStore>((set) => ({
 
   setIntroSeen: () => set({ hasStartedIntro: true }),
 
+  triggerSloganFlash: () => set((s) => ({ sloganFlashCount: s.sloganFlashCount + 1 })),
+
+  setEpilogueCamera: (active) => set({ epilogueCameraActive: active }),
+
   upgradeAbility: (key, value) =>
     set((s) => ({
       playerAbilities: {
@@ -98,6 +106,7 @@ export const useGameStore = create<GameStore>((set) => ({
     set({
       ...initialState,
       hasStartedIntro: true,
+      epilogueCameraActive: false,
     }),
 
   loadState: (state) => set((s) => ({ ...s, ...state })),

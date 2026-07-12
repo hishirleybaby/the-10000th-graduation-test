@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import GameCanvas from './components/GameCanvas';
 import TitleScreen from './components/TitleScreen';
 import TaskHUD from './components/TaskHUD';
@@ -6,6 +6,7 @@ import DialogueOverlay from './components/DialogueOverlay';
 import ScorePanel from './components/ScorePanel';
 import PauseMenu from './components/PauseMenu';
 import EndingOverlay from './components/EndingOverlay';
+import ConfettiOverlay from './components/ConfettiOverlay';
 import { useGameStore } from './stores/gameStore';
 import { useSettingsStore } from './stores/settingsStore';
 import { getTask } from './data/tasks';
@@ -53,14 +54,15 @@ export default function App() {
     setScreen('game');
     if (!gameState.currentTaskId) {
       gameState.setChapter('chapter1');
-      gameState.setTask('c1_intro');
+      gameState.setTask('c1_look_cup');
       gameState.setRank(4096, 4096);
-      taskSystem.startTask('c1_intro');
+      gameState.setCounter(0);
+      taskSystem.startTask('c1_look_cup');
       playMusic('ambient_clean');
       setTimeout(() => {
         narrativeSystem.showBroadcast(
-          '欢迎来到人形机器人学校。身体是智能的第一份作业。',
-          4000
+          '欢迎来到人形机器人学校。身体是智能的第一份作业。完成 10,000 次有效动作，即可获得毕业资格。',
+          5000
         );
       }, 1500);
     } else {
@@ -79,20 +81,24 @@ export default function App() {
   const restartGame = useCallback(() => {
     gameState.resetGame();
     gameState.setChapter('chapter1');
-    gameState.setTask('c1_intro');
+    gameState.setTask('c1_look_cup');
     gameState.setRank(4096, 4096);
-    taskSystem.startTask('c1_intro');
+    gameState.setCounter(0);
+    taskSystem.startTask('c1_look_cup');
     interactionSystem.reset();
     playMusic('ambient_clean');
     setScreen('game');
     setShowEnding(false);
     setTimeout(() => {
       narrativeSystem.showBroadcast(
-        '欢迎来到人形机器人学校。身体是智能的第一份作业。',
-        4000
+        '欢迎来到人形机器人学校。身体是智能的第一份作业。完成 10,000 次有效动作，即可获得毕业资格。',
+        5000
       );
     }, 1500);
   }, [gameState]);
+
+  // Ref to keep advanceTask always available, avoiding useEffect delete/set race
+  const advanceTaskRef = useRef<(taskId: string) => void>(() => {});
 
   const advanceTask = useCallback((currentTaskId: string) => {
     const task = getTask(currentTaskId);
@@ -104,20 +110,12 @@ export default function App() {
       narrativeSystem.emit({ type: 'score_panel', data: { scores, taskTitle: task.title } });
       playSfx('task_complete');
     }
+    // Flash slogan on each task completion
+    gameState.triggerSloganFlash();
     if (task.completionMessage) {
       narrativeSystem.showBroadcast(task.completionMessage, 2500);
     }
 
-    // Reset cup to original position on left table for next task
-    const cup = interactionSystem.getObject('training_cup');
-    if (cup) {
-      // Force release if grabbed
-      if (interactionSystem.getGrabbedObject()) {
-        interactionSystem.releaseObject();
-      }
-      cup.mesh.position.copy(cup.originalPosition);
-      cup.isGrabbed = false;
-    }
     if (task.counterValue > 0) {
       gameState.setCounter(task.counterValue);
     }
@@ -125,6 +123,22 @@ export default function App() {
 
     // Chapter transition logic
     const nextId = task.nextTaskId;
+
+    // Reset cup to original position on left table for next task,
+    // UNLESS the next task also targets the same cup (e.g. pickup → place flow).
+    const nextTask = nextId ? getTask(nextId) : null;
+    const cup = interactionSystem.getObject('training_cup');
+    if (cup) {
+      const isGrabbed = interactionSystem.getGrabbedObject()?.id === 'training_cup';
+      const nextTaskSameCup = nextTask?.targetObject === 'training_cup' || nextTask?.objectiveType === 'place_in_zone';
+      if (!isGrabbed || !nextTaskSameCup) {
+        if (interactionSystem.getGrabbedObject()) {
+          interactionSystem.releaseObject();
+        }
+        cup.mesh.position.copy(cup.originalPosition);
+        cup.isGrabbed = false;
+      }
+    }
 
     if (currentTaskId === 'c1_place') {
       gameState.setChapter('chapter2');
@@ -135,14 +149,23 @@ export default function App() {
         }
       }
       if (cfg.rankUpdate) gameState.setRank(cfg.rankUpdate.rank, cfg.rankUpdate.total);
+      // Reset cup to left table for chapter 2 pickup tasks
+      const trainingCup = interactionSystem.getObject('training_cup');
+      if (trainingCup) {
+        if (interactionSystem.getGrabbedObject()?.id === 'training_cup') {
+          interactionSystem.releaseObject();
+        }
+        trainingCup.mesh.position.copy(trainingCup.originalPosition);
+        trainingCup.isGrabbed = false;
+      }
       playMusic('ambient_clean');
       playSfx('rank_up');
       narrativeSystem.showBroadcast('能力升级：移动速度提升、操作范围增加、冲刺解锁。计数器：7 / 10,000', 4000);
-      setTimeout(() => { gameState.setTask('c2_1'); taskSystem.startTask('c2_1'); }, 3500);
+      setTimeout(() => { gameState.setTask('c2_pick1'); taskSystem.startTask('c2_pick1'); }, 3500);
       return;
     }
 
-    if (currentTaskId === 'c2_5') {
+    if (currentTaskId === 'c2_place3') {
       gameState.setChapter('chapter3');
       const cfg = chapterConfigs.chapter3;
       if (cfg.abilitiesUpdate) {
@@ -167,17 +190,12 @@ export default function App() {
       return;
     }
 
-    // Chapter 3b robots → back to chapter3 for rank
+    // Chapter 3b robots → celebration then standard update
     if (currentTaskId === 'c3b_robots') {
-      gameState.setChapter('chapter3');
+      narrativeSystem.triggerCelebration('毕业候选者');
+      narrativeSystem.showBroadcast('毕业候选者', 3000);
       playMusic('ambient_triumph');
       playSfx('rank_up');
-      narrativeSystem.showBroadcast('全部考核通过。综合排名：1 / 4,096。', 5000);
-      setTimeout(() => { gameState.setTask('c3_rank'); taskSystem.startTask('c3_rank'); }, 4000);
-      return;
-    }
-
-    if (currentTaskId === 'c3_rank') {
       setTimeout(() => {
         gameState.setChapter('chapter4');
         const cfg = chapterConfigs.chapter4;
@@ -191,19 +209,29 @@ export default function App() {
         playSfx('error');
         narrativeSystem.showBroadcast('基础模型已更新。评价标准重新校准。排名：4096 / 4096。历史成绩不代表当前能力。', 6000);
         setTimeout(() => { gameState.setTask('c4_retrain'); taskSystem.startTask('c4_retrain'); }, 5000);
-      }, 1500);
+      }, 5000);
       return;
     }
 
     if (currentTaskId === 'c4_place') {
       gameState.setChapter('chapter5');
       gameState.setCounter(9999);
+      gameState.setTask(null); // Clear task during transition
+      // Reset cup to left table for chapter 5 pickup
+      const trainingCup = interactionSystem.getObject('training_cup');
+      if (trainingCup) {
+        if (interactionSystem.getGrabbedObject()?.id === 'training_cup') {
+          interactionSystem.releaseObject();
+        }
+        trainingCup.mesh.position.copy(trainingCup.originalPosition);
+        trainingCup.isGrabbed = false;
+      }
       playMusic('ambient_dark');
       setTimeout(() => {
         gameState.setTask('c5_final');
         taskSystem.startTask('c5_final');
         narrativeSystem.showBroadcast('请根据全部标准完成本次动作：必须快速。不得急促。必须自然。必须稳定。', 5000);
-      }, 2000);
+      }, 800);
       return;
     }
 
@@ -220,8 +248,8 @@ export default function App() {
         gameState.setChapter('chapter6');
         playMusic('ambient_industrial');
         interactionSystem.reset();
-        gameState.setTask('c6_enter');
-        taskSystem.startTask('c6_enter');
+        gameState.setTask('c6_terminal');
+        taskSystem.startTask('c6_terminal');
       }, contradictions.length * 700 + 3000);
       return;
     }
@@ -247,17 +275,20 @@ export default function App() {
           // Auto-trigger contradict event after a moment
           setTimeout(() => advanceTask('c5_contradict'), 2000);
         }
-      }, 2000);
+      }, 500);
     }
   }, [gameState]);
 
-  // Expose advance function globally for the interaction system
+  // Keep ref current on every render
+  advanceTaskRef.current = advanceTask;
+
+  // Expose advance function globally — uses ref to avoid stale/undefined during re-renders
   useEffect(() => {
-    (window as unknown as Record<string, unknown>).__advanceTask = advanceTask;
-    return () => {
-      delete (window as unknown as Record<string, unknown>).__advanceTask;
+    (window as unknown as Record<string, unknown>).__advanceTask = (taskId: string) => {
+      advanceTaskRef.current(taskId);
     };
-  }, [advanceTask]);
+    // No cleanup — the wrapper never goes stale since it reads the ref
+  }, []);
 
   if (screen === 'title') {
     return <TitleScreen onStart={startGame} />;
@@ -273,6 +304,7 @@ export default function App() {
           <TaskHUD />
           <DialogueOverlay />
           <ScorePanel />
+          <ConfettiOverlay />
           <PauseMenu onReturnToTitle={returnToTitle} />
 
           {/* Crosshair */}

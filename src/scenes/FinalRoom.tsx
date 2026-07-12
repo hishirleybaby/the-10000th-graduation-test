@@ -3,9 +3,11 @@ import * as THREE from 'three';
 import { Cup, CameraProp, ScreenPanel, TrainingTable, TargetZone, RobotDummy } from '../objects';
 import SloganPoster from '../objects/SloganPoster';
 import { getWallTextures } from '../systems/textureSystem';
+import { useGameStore } from '../stores/gameStore';
 
 export default function FinalRoom() {
   const wallTextures = useMemo(() => getWallTextures(), []);
+  const epilogueActive = useGameStore((s) => s.epilogueCameraActive);
 
   const floorTexture = useMemo(() => {
     const canvas = document.createElement('canvas');
@@ -94,8 +96,22 @@ export default function FinalRoom() {
       {/* Robot that takes the cup — positioned near the table */}
       <RobotDummy id="final_robot" position={[2, 0, -1]} color="#8899aa" animation="pickup" />
 
+      {/* New robot student entering from door — visible during epilogue */}
+      <RobotDummy id="new_student"
+        position={[0, 0, 3.2]}
+        color="#99bbcc"
+        animation={epilogueActive ? 'walk' : 'idle'}
+        visible
+      />
+
+      {/* Numbered cups on shelves — training artifacts */}
+      {[[-3, 0.75, -3], [-3.2, 0.75, -3.3], [-2.8, 0.75, -2.7], [-3.5, 0.3, -3.5]].map((pos, i) => (
+        <Cup key={`labeled_cup_${i}`} id={`labeled_cup_${i}`} position={[pos[0], pos[1], pos[2]]} color="#c8c8c8" />
+      ))}
+
       {/* Camera */}
       <CameraProp position={[0, 3.5, 3.5]} lookAt={[0, 0.8, -1]} active />
+      <CameraProp position={[-3.5, 3, -3]} lookAt={[0, 0.8, -1]} active />
 
       {/* Slogans — overwhelming, final irony */}
       <SloganPoster position={[0, 3, -3.85]} variant="giant" />
@@ -113,6 +129,17 @@ export default function FinalRoom() {
         color="#44ff88"
         bgColor="#001100"
         glitch
+      />
+
+      {/* Action replay screen — shows player's first action */}
+      <ScreenPanel
+        position={[-3.85, 1.5, 0]}
+        rotation={[0, Math.PI / 2, 0]}
+        width={1.2}
+        height={0.6}
+        text="动作回放\n#1 拿起杯子"
+        color="#ffcc44"
+        bgColor="#111100"
       />
 
       {/* Wall slogan */}

@@ -83,21 +83,6 @@ export const dialogueLines: DialogueLine[] = [
     chapter: 'chapter3',
     trigger: 'c3_start',
   },
-  {
-    id: 'd_benchmark',
-    text: '你的动作将作为新一代系统的训练基准。',
-    duration: 4000,
-    chapter: 'chapter3',
-    trigger: 'c3_rank',
-  },
-  {
-    id: 'd_real_world',
-    text: '现实世界测试候选资格已解锁。',
-    duration: 4000,
-    chapter: 'chapter3',
-    trigger: 'c3_rank',
-  },
-
   // Chapter 4
   {
     id: 'd_model_update',

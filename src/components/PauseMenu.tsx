@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { unlockPointer, lockPointer } from './ThirdPersonController';
+import { resetSceneObjects } from './InteractionHandler';
 import { useGameStore } from '../stores/gameStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { saveGame } from '../systems/saveSystem';
@@ -131,7 +132,7 @@ export default function PauseMenu({ onReturnToTitle }: PauseMenuProps) {
             继续
           </button>
           <button onClick={() => {
-            // Reset current task
+            resetSceneObjects();
             const taskId = gameState.currentTaskId;
             if (taskId) {
               gameState.setTask(taskId);

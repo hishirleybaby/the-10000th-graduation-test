@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useGameStore } from '../stores/gameStore';
+import { useSettingsStore } from '../stores/settingsStore';
 import { hasSave, loadGame, deleteSave } from '../systems/saveSystem';
 import { lockPointer } from './ThirdPersonController';
+import { setMasterVolume } from '../systems/audioSystem';
 
 interface TitleScreenProps {
   onStart: () => void;
@@ -102,7 +104,7 @@ export default function TitleScreen({ onStart }: TitleScreenProps) {
           marginBottom: 8,
           letterSpacing: '4px',
         }}>
-          第 10,000 次毕业考试
+          《第 10,000 次毕业考试》
         </h1>
         <p style={{
           fontFamily: '"Courier New", monospace',
@@ -161,31 +163,56 @@ export default function TitleScreen({ onStart }: TitleScreenProps) {
 }
 
 function SettingsContent({ onBack }: { onBack: () => void }) {
-  const settings = useGameStore((s) => s);
-  // Using useSettingsStore would need importing, inline for now
-  const [vol, setVol] = useState(0.7);
-  const [voice, setVoice] = useState(true);
-  const [sfx, setSfx] = useState(true);
-  const [sens, setSens] = useState(1);
-  const [fontSize, setFontSize] = useState('medium');
+  const settings = useSettingsStore();
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, color: '#ccddee', fontFamily: '"Courier New", monospace' }}>
       <label style={labelStyle}>
         主音量
-        <input type="range" min="0" max="1" step="0.1" value={vol} onChange={(e) => setVol(+e.target.value)}
+        <input type="range" min="0" max="1" step="0.1" value={settings.masterVolume}
+          onChange={(e) => {
+            const v = +e.target.value;
+            settings.update({ masterVolume: v });
+            setMasterVolume(v);
+          }}
           style={sliderStyle} />
       </label>
       <label style={labelStyle}>
-        <input type="checkbox" checked={voice} onChange={(e) => setVoice(e.target.checked)} /> 系统语音
+        <input type="checkbox" checked={settings.voiceEnabled}
+          onChange={(e) => settings.update({ voiceEnabled: e.target.checked })} /> 系统语音
       </label>
       <label style={labelStyle}>
-        <input type="checkbox" checked={sfx} onChange={(e) => setSfx(e.target.checked)} /> 音效
+        <input type="checkbox" checked={settings.sfxEnabled}
+          onChange={(e) => settings.update({ sfxEnabled: e.target.checked })} /> 音效
+      </label>
+      <label style={labelStyle}>
+        <input type="checkbox" checked={settings.subtitleEnabled}
+          onChange={(e) => settings.update({ subtitleEnabled: e.target.checked })} /> 字幕
+      </label>
+      <label style={labelStyle}>
+        字号
+        <select value={settings.fontSize}
+          onChange={(e) => settings.update({ fontSize: e.target.value as 'small' | 'medium' | 'large' })}
+          style={selectStyle}>
+          <option value="small">小</option>
+          <option value="medium">中</option>
+          <option value="large">大</option>
+        </select>
       </label>
       <label style={labelStyle}>
         鼠标灵敏度
-        <input type="range" min="0.5" max="2" step="0.1" value={sens} onChange={(e) => setSens(+e.target.value)}
+        <input type="range" min="0.5" max="2" step="0.1"
+          value={settings.mouseSensitivity}
+          onChange={(e) => settings.update({ mouseSensitivity: +e.target.value })}
           style={sliderStyle} />
+      </label>
+      <label style={labelStyle}>
+        <input type="checkbox" checked={settings.glitchEffectsEnabled}
+          onChange={(e) => settings.update({ glitchEffectsEnabled: e.target.checked })} /> 画面效果
+      </label>
+      <label style={labelStyle}>
+        <input type="checkbox" checked={settings.highContrast}
+          onChange={(e) => settings.update({ highContrast: e.target.checked })} /> 高对比度
       </label>
       <button onClick={onBack} style={buttonStyle}>返回</button>
     </div>
@@ -265,4 +292,13 @@ const labelStyle: React.CSSProperties = {
 const sliderStyle: React.CSSProperties = {
   width: '120px',
   accentColor: '#4488ff',
+};
+
+const selectStyle: React.CSSProperties = {
+  background: '#1a1a2e',
+  color: '#ccddee',
+  border: '1px solid #334466',
+  padding: '4px 8px',
+  fontFamily: '"Courier New", monospace',
+  fontSize: '22px',
 };

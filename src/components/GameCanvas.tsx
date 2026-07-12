@@ -3,6 +3,7 @@ import { useGameStore } from '../stores/gameStore';
 import { chapterConfigs } from '../data/chapters';
 import ThirdPersonController from './ThirdPersonController';
 import InteractionHandler from './InteractionHandler';
+import EpilogueCameraEffect from './EpilogueCameraEffect';
 import { TrainingRoom, WarehouseRoom, AdvancedRoom, MaintenanceCorridor, FinalRoom } from '../scenes';
 import { useMemo } from 'react';
 import * as THREE from 'three';
@@ -58,6 +59,11 @@ function LightingController() {
   );
 }
 
+function EpilogueCameraEffectHook() {
+  const epilogueActive = useGameStore((s) => s.epilogueCameraActive);
+  return <EpilogueCameraEffect active={epilogueActive} />;
+}
+
 export default function GameCanvas() {
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'fixed', top: 0, left: 0 }}>
@@ -80,6 +86,7 @@ export default function GameCanvas() {
         <LightingController />
         <SceneSwitcher />
         <ThirdPersonController />
+        <EpilogueCameraEffectHook />
       </Canvas>
     </div>
   );

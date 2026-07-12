@@ -51,8 +51,8 @@ class NarrativeSystem {
     this.emit({ type: 'glitch' });
   }
 
-  triggerCelebration(): void {
-    this.emit({ type: 'celebration' });
+  triggerCelebration(text?: string): void {
+    this.emit({ type: 'celebration', data: { text } });
   }
 
   triggerBlackout(): void {

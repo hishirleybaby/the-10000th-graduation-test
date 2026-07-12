@@ -105,18 +105,6 @@ export default function WarehouseRoom() {
         <meshBasicMaterial color="#ccaa00" side={THREE.DoubleSide} />
       </mesh>
 
-      {/* === Leaderboard screen === */}
-      <ScreenPanel
-        id="leaderboard_screen"
-        position={[0, 6, 7.8]}
-        rotation={[0, Math.PI, 0]}
-        width={3}
-        height={2}
-        text="排行榜\n1. 学生 #4096\n2. 学生 #2048\n3. 学生 #1024"
-        color="#ffcc00"
-        bgColor="#111100"
-      />
-
       {/* === Company screen === */}
       <ScreenPanel
         position={[-7.8, 4, 4]}

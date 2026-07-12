@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGameStore } from '../stores/gameStore';
@@ -26,13 +26,13 @@ export function getChapterIntensity(chapter: ChapterId): number {
   return CHAPTER_INTENSITY[chapter] ?? 0.1;
 }
 
-function createSloganTexture(intensity: number, width = 512, height = 128): THREE.CanvasTexture {
+function createSloganTexture(intensity: number, width = 1024, height = 256): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
 
-  // Background — starts clean white, becomes dirty/glitched
+  // Background
   const bgAlpha = 0.7 + intensity * 0.3;
   if (intensity < 0.5) {
     ctx.fillStyle = `rgba(255, 255, 255, ${bgAlpha})`;
@@ -46,22 +46,22 @@ function createSloganTexture(intensity: number, width = 512, height = 128): THRE
   // Border
   const borderAlpha = 0.3 + intensity * 0.5;
   ctx.strokeStyle = `rgba(0, 0, 0, ${borderAlpha})`;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(6, 6, width - 12, height - 12);
+  ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, width - 16, height - 16);
 
-  // Main text
-  const fontSize = Math.floor(36 + intensity * 20);
+  // Main text — fit within canvas
+  const fontSize = Math.floor(52 + intensity * 16);
   ctx.fillStyle = `rgba(0, 0, 0, ${0.7 + intensity * 0.3})`;
   ctx.font = `bold ${fontSize}px "Helvetica Neue", Arial, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('TECHNOLOGY WILL SAVE US', width / 2, height / 2);
+  ctx.fillText('TECHNOLOGY WILL SAVE US', width / 2, height * 0.45);
 
-  // Small subtitle
-  const subFontSize = Math.floor(10 + intensity * 6);
+  // Subtitle
+  const subFontSize = Math.floor(16 + intensity * 6);
   ctx.fillStyle = `rgba(80, 80, 80, ${0.4 + intensity * 0.3})`;
   ctx.font = `${subFontSize}px "Courier New", monospace`;
-  ctx.fillText('— EMBODIED AI FACTORY —', width / 2, height / 2 + fontSize * 0.7);
+  ctx.fillText('— EMBODIED AI FACTORY —', width / 2, height * 0.75);
 
   // Glitch/distress effects intensify with chapter
   if (intensity > 0.6) {
@@ -99,14 +99,23 @@ export default function SloganPoster({
   variant = 'wall',
 }: SloganPosterProps) {
   const chapter = useGameStore((s) => s.currentChapter);
+  const flashCount = useGameStore((s) => s.sloganFlashCount);
   const intensity = CHAPTER_INTENSITY[chapter] ?? 0.1;
   const groupRef = useRef<THREE.Group>(null);
+  const [isFlashing, setIsFlashing] = useState(false);
 
   const texture = useMemo(() => createSloganTexture(intensity), [intensity]);
 
-  // Scale grows with chapter
+  // Flash on task completion
+  useEffect(() => {
+    setIsFlashing(true);
+    const t = setTimeout(() => setIsFlashing(false), 600);
+    return () => clearTimeout(t);
+  }, [flashCount]);
+
+  // Scale grows with chapter + flash boost
   const baseScale = variant === 'giant' ? 3 : variant === 'floor' ? 2.5 : variant === 'floating' ? 1.5 : 1;
-  const scale = baseScale * (0.8 + intensity * 0.5);
+  const scale = baseScale * (0.8 + intensity * 0.5) * (isFlashing ? 1.3 : 1);
 
   // Floating animation for floating variant
   useFrame(() => {
@@ -125,7 +134,7 @@ export default function SloganPoster({
         <meshBasicMaterial
           map={texture}
           transparent
-          opacity={0.6 + intensity * 0.4}
+          opacity={0.6 + intensity * 0.4 + (isFlashing ? 0.3 : 0)}
           side={variant === 'floor' ? THREE.DoubleSide : THREE.FrontSide}
         />
       </mesh>
@@ -136,7 +145,7 @@ export default function SloganPoster({
           <meshBasicMaterial
             color={intensity > 1 ? '#ff4444' : '#ffaa44'}
             transparent
-            opacity={0.1 * intensity}
+            opacity={0.1 * intensity * (isFlashing ? 2.5 : 1)}
           />
         </mesh>
       )}

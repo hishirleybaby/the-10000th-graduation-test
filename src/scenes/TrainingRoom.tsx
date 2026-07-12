@@ -13,6 +13,22 @@ export default function TrainingRoom() {
   const isWorn = currentChapter === 'chapter5';
   const isDark = currentChapter === 'chapter4' || currentChapter === 'chapter5';
 
+  // Dynamic wall screen text per chapter
+  const wallScreenText = useMemo(() => {
+    switch (currentChapter) {
+      case 'chapter1':
+        return '欢迎来到人形机器人学校\n身体是智能的第一份作业';
+      case 'chapter2':
+        return '每一次重复\n都会让你更接近人类';
+      case 'chapter4':
+        return '基础模型已更新\n历史成绩不代表当前能力';
+      case 'chapter5':
+        return '9,999 / 10,000\n请根据全部标准完成动作';
+      default:
+        return '欢迎来到人形机器人学校\n身体是智能的第一份作业';
+    }
+  }, [currentChapter]);
+
   // Surreal wall textures
   const wallTextures = useMemo(() => getWallTextures(), []);
 
@@ -103,8 +119,6 @@ export default function TrainingRoom() {
       <TargetZone id="cup_zone" position={[2, 0.79, -1]} size={[0.4, 0.4]} label="目标桌" />
       <TargetZone id="small_zone" position={[2, 0.79, -1]} size={[0.15, 0.15]} color="#ff8844" label="精确区域" />
 
-      {/* === Floor line === */}
-      <TargetZone id="start_line" position={[0, 0.01, 1.5]} size={[0.8, 0.3]} color="#ffcc00" label="定位线" />
 
       {/* === Cameras === */}
       <CameraProp position={[-3, 3.5, -3]} lookAt={[0, 0.8, -1]} active />
@@ -122,7 +136,7 @@ export default function TrainingRoom() {
         position={[0, 4.2, -4.85]}
         width={2.5}
         height={1.4}
-        text="欢迎来到人形机器人学校\n身体是智能的第一份作业"
+        text={wallScreenText}
         color={isDark ? '#8888cc' : '#44aaff'}
         glitch={currentChapter === 'chapter5'}
       />
@@ -142,7 +156,7 @@ export default function TrainingRoom() {
       {/* === Slogan Posters === */}
       <SloganPoster position={[0, 1.8, -4.88]} variant="wall" />
 
-      {/* === Wear marks in chapter 5 === */}
+      {/* === Chapter 5: Contradictory wall screens === */}
       {isWorn && (
         <>
           {/* Wall stains */}
@@ -150,16 +164,80 @@ export default function TrainingRoom() {
             <planeGeometry args={[0.5, 0.3]} />
             <meshBasicMaterial color="#888888" transparent opacity={0.2} />
           </mesh>
+          <mesh position={[3.5, 0.6, -4.88]}>
+            <planeGeometry args={[0.4, 0.25]} />
+            <meshBasicMaterial color="#666666" transparent opacity={0.3} />
+          </mesh>
           {/* Cables on floor */}
           <mesh position={[3, 0.02, 2]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[0.08, 3]} />
             <meshBasicMaterial color="#333333" side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[-3.5, 0.02, -3]} rotation={[-Math.PI / 2, 0, Math.PI / 4]}>
+            <planeGeometry args={[0.06, 2.5]} />
+            <meshBasicMaterial color="#444444" side={THREE.DoubleSide} />
           </mesh>
           {/* Damaged robot parts in corner */}
           <mesh position={[4.5, 0.3, -4]} rotation={[0.3, 0, 0]}>
             <boxGeometry args={[0.3, 0.2, 0.3]} />
             <meshStandardMaterial color="#666666" metalness={0.5} roughness={0.5} />
           </mesh>
+          <mesh position={[4.3, 0.1, -4.3]} rotation={[0.6, 0.3, 0.2]}>
+            <boxGeometry args={[0.2, 0.15, 0.2]} />
+            <meshStandardMaterial color="#555555" metalness={0.5} roughness={0.5} />
+          </mesh>
+
+          {/* === Multiple wall screens with contradictory text === */}
+          {/* Left wall screen */}
+          <ScreenPanel
+            position={[-4, 2.5, -2]}
+            rotation={[0, Math.PI / 2, 0]}
+            width={1.4} height={0.8}
+            text="必须快速完成\n不得表现急促"
+            color="#ff6644"
+            bgColor="#220000"
+            glitch
+          />
+          {/* Right wall screen */}
+          <ScreenPanel
+            position={[4, 2.5, -2]}
+            rotation={[0, -Math.PI / 2, 0]}
+            width={1.4} height={0.8}
+            text="必须保持自然\n必须绝对稳定"
+            color="#ff6644"
+            bgColor="#220000"
+            glitch
+          />
+          {/* Above door screen */}
+          <ScreenPanel
+            position={[0, 4.5, 4.85]}
+            rotation={[0, Math.PI, 0]}
+            width={1.8} height={0.7}
+            text="必须像人\n不得模拟人类缺陷"
+            color="#ff4444"
+            bgColor="#110000"
+            glitch
+          />
+          {/* Extra screen left of main */}
+          <ScreenPanel
+            position={[-3.5, 3, 4.85]}
+            rotation={[0, Math.PI, 0]}
+            width={1.2} height={0.7}
+            text="必须降低能耗\n必须有部署价值"
+            color="#ff8844"
+            bgColor="#110000"
+            glitch
+          />
+          {/* Extra screen right of main */}
+          <ScreenPanel
+            position={[3.5, 3, 4.85]}
+            rotation={[0, Math.PI, 0]}
+            width={1.2} height={0.7}
+            text="不得产生多余动作\n必须表现关怀"
+            color="#ff8844"
+            bgColor="#110000"
+            glitch
+          />
         </>
       )}
     </group>

@@ -69,6 +69,8 @@ export interface GameState {
   unlockedEndings: EndingType[];
   hasStartedIntro: boolean;
   scoreHistory: { taskId: string; scores: ScoreDimensions }[];
+  sloganFlashCount: number;
+  epilogueCameraActive: boolean;
 }
 
 export interface SettingsState {
