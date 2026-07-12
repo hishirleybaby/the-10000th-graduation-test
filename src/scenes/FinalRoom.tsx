@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { Cup, CameraProp, ScreenPanel, TrainingTable, TargetZone, RobotDummy } from '../objects';
+import SloganPoster from '../objects/SloganPoster';
 import { getWallTextures } from '../systems/textureSystem';
 
 export default function FinalRoom() {
@@ -95,6 +96,12 @@ export default function FinalRoom() {
 
       {/* Camera */}
       <CameraProp position={[0, 3.5, 3.5]} lookAt={[0, 0.8, -1]} active />
+
+      {/* Slogans — overwhelming, final irony */}
+      <SloganPoster position={[0, 3, -3.85]} variant="giant" />
+      <SloganPoster position={[-3.8, 2, 0]} rotation={[0, Math.PI / 2, 0]} variant="wall" />
+      <SloganPoster position={[3.8, 2, 0]} rotation={[0, -Math.PI / 2, 0]} variant="wall" />
+      <SloganPoster position={[0, 0.02, 0]} variant="floor" />
 
       {/* Grad count screen */}
       <ScreenPanel

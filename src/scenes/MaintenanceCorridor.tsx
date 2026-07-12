@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { ScreenPanel, RobotDummy, CameraProp } from '../objects';
+import SloganPoster from '../objects/SloganPoster';
 
 export default function MaintenanceCorridor() {
   const floorTexture = useMemo(() => {
@@ -156,6 +157,14 @@ export default function MaintenanceCorridor() {
           </mesh>
         </group>
       ))}
+
+      {/* === Slogans EVERYWHERE === */}
+      <SloganPoster position={[-2.7, 2, -8]} rotation={[0, Math.PI / 2, 0]} variant="giant" />
+      <SloganPoster position={[2.7, 3, -4]} rotation={[0, -Math.PI / 2, 0]} variant="wall" />
+      <SloganPoster position={[-2.7, 1, 2]} rotation={[0, Math.PI / 2, 0]} variant="wall" />
+      <SloganPoster position={[0, 0.02, -6]} variant="floor" />
+      <SloganPoster position={[0, 0.02, 4]} variant="floor" />
+      <SloganPoster position={[0, 4, -12]} variant="floating" />
 
       {/* === Data screens === */}
       <ScreenPanel

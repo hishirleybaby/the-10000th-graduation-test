@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { Cup, CameraProp, ScreenPanel, TrainingTable, TargetZone } from '../objects';
+import SloganPoster from '../objects/SloganPoster';
 import { useGameStore } from '../stores/gameStore';
 import { chapterConfigs } from '../data/chapters';
 import { getWallTextures } from '../systems/textureSystem';
@@ -137,6 +138,9 @@ export default function TrainingRoom() {
         bgColor={isWorn ? '#221100' : '#001122'}
         glitch={currentChapter === 'chapter5'}
       />
+
+      {/* === Slogan Posters === */}
+      <SloganPoster position={[0, 1.8, -4.88]} variant="wall" />
 
       {/* === Wear marks in chapter 5 === */}
       {isWorn && (

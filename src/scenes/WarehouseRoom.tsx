@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { BoxObject, CameraProp, ScreenPanel, TargetZone, RobotDummy } from '../objects';
+import SloganPoster from '../objects/SloganPoster';
 import { getWallTextures } from '../systems/textureSystem';
 
 export default function WarehouseRoom() {
@@ -131,6 +132,11 @@ export default function WarehouseRoom() {
       <RobotDummy id="robot_1" position={[5, 0, -5]} color="#8899aa" animation="idle" />
       <RobotDummy id="robot_2" position={[6, 0, -3]} color="#99aabb" animation="walk" />
       <RobotDummy id="robot_3" position={[-6, 0, -1]} color="#8899aa" animation="pickup" />
+
+      {/* === Slogan Posters === */}
+      <SloganPoster position={[0, 4, -7.8]} variant="wall" />
+      <SloganPoster position={[-7.8, 2, 2]} rotation={[0, Math.PI / 2, 0]} variant="wall" />
+      <SloganPoster position={[0, 0.02, 3]} variant="floor" />
 
       {/* === Cameras === */}
       <CameraProp position={[-5, 6, 0]} lookAt={[0, 1, -3]} active />

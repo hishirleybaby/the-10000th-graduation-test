@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { Cup, BoxObject, CameraProp, ScreenPanel, TargetZone, RobotDummy } from '../objects';
+import SloganPoster from '../objects/SloganPoster';
 import { getWallTextures } from '../systems/textureSystem';
 
 export default function AdvancedRoom() {
@@ -149,6 +150,12 @@ export default function AdvancedRoom() {
         text="你的动作将作为\n新一代系统的训练基准"
         color="#ffcc00"
       />
+
+      {/* Slogan Posters — multiple, aggressive */}
+      <SloganPoster position={[0, 5, -5.85]} variant="wall" />
+      <SloganPoster position={[-5.8, 3, 0]} rotation={[0, Math.PI / 2, 0]} variant="wall" />
+      <SloganPoster position={[-2, 3.5, -0.5]} variant="floating" />
+      <SloganPoster position={[2, 2, 0]} variant="floating" />
 
       {/* Cameras */}
       <CameraProp position={[-4, 4, 0]} lookAt={[0, 1, 0]} active />

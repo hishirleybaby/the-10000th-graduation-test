@@ -6,3 +6,4 @@ export { default as CameraProp } from './CameraProp';
 export { default as ScreenPanel } from './ScreenPanel';
 export { default as TrainingTable } from './TrainingTable';
 export { default as TargetZone } from './TargetZone';
+export { default as SloganPoster } from './SloganPoster';
